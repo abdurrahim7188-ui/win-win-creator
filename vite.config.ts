@@ -13,6 +13,13 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    // Explicitly forward Replit secrets so import.meta.env.VITE_* is available in the browser bundle.
+    // The @lovable.dev preset's "VITE_* env injection" reads .env files; Replit secrets live in
+    // process.env and need to be forwarded via define.
+    define: {
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(process.env.VITE_SUPABASE_URL ?? ""),
+      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ""),
+    },
     server: {
       port: 5000,
       strictPort: true,
