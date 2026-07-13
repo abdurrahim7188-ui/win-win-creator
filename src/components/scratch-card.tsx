@@ -3,24 +3,21 @@ import QRCode from "qrcode";
 import type { LotteryCard } from "@/lib/cards";
 import { cn } from "@/lib/utils";
 
-// ── Prize-tier style system ─────────────────────────────────────────────────
-// 5 distinct designs auto-selected from card.prize value.
-// Tier 0 = loser, Tiers 1–5 = ascending prize levels.
-
+// ── Prize-tier style system (used by non-gold templates) ─────────────────────
 type TierStyle = {
-  label: string;          // badge label: CLASSIC / BRONZE / SILVER / GOLD / DIAMOND
-  wrapper: string;        // outer card background
-  border: string;         // card border color
-  header: string;         // header bar bg + text
-  titleText: string;      // game title color / effect
-  grid: string;           // your-numbers grid bg
-  badge: string;          // winning-number badge bg + text
-  cell: string;           // your-number cell bg
-  cellText: string;       // number color inside cell
-  cellPrize: string;      // prize color inside cell
-  verifyBg: string;       // verify-code box bg
-  verifyText: string;     // verify-code text color
-  footerText: string;     // footer small text color
+  label: string;
+  wrapper: string;
+  border: string;
+  header: string;
+  titleText: string;
+  grid: string;
+  badge: string;
+  cell: string;
+  cellText: string;
+  cellPrize: string;
+  verifyBg: string;
+  verifyText: string;
+  footerText: string;
 };
 
 const TIERS: TierStyle[] = [
@@ -107,31 +104,280 @@ const TIERS: TierStyle[] = [
 ];
 
 function getPrizeTier(prize: number): TierStyle {
-  if (prize <= 0)      return TIERS[0]; // Classic  (loser)
-  if (prize < 500)     return TIERS[1]; // Bronze   ($1–$499)
-  if (prize < 5_000)   return TIERS[2]; // Silver   ($500–$4,999)
-  if (prize < 50_000)  return TIERS[3]; // Gold     ($5k–$49,999)
-  return TIERS[4];                       // Diamond  ($50k+)
+  if (prize <= 0)     return TIERS[0];
+  if (prize < 500)    return TIERS[1];
+  if (prize < 5_000)  return TIERS[2];
+  if (prize < 50_000) return TIERS[3];
+  return TIERS[4];
 }
 
-// ── Component ───────────────────────────────────────────────────────────────
+// ── Gold Rush card (template = "gold") ───────────────────────────────────────
+function GoldRushCard({ card, compact, qrUrl }: { card: LotteryCard; compact: boolean; qrUrl: string }) {
+  const maxPrize = card.prizeTiers?.length
+    ? Math.max(...card.prizeTiers.map((t) => t.amount))
+    : card.prize || 1_000_000;
 
-export function ScratchCard({ card, compact = false }: { card: LotteryCard; compact?: boolean }) {
-  const [qrUrl, setQrUrl] = useState<string>("");
+  const fmt = (n: number) =>
+    n >= 1_000_000
+      ? `$${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M`
+      : n >= 1_000
+      ? `$${(n / 1_000).toFixed(n % 1_000 === 0 ? 0 : 1)}K`
+      : `$${n}`;
+
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-2xl font-sans",
+        compact ? "w-full" : "w-full max-w-sm",
+      )}
+      style={{
+        background: "linear-gradient(175deg, #FFDF36 0%, #F6B800 18%, #FFD830 35%, #F0A800 55%, #FFD830 72%, #F6B800 88%, #FFDF36 100%)",
+        border: "4px solid #B8860B",
+        boxShadow: "0 0 0 1px #FFD700, inset 0 0 0 2px rgba(255,220,0,0.4), 0 8px 32px rgba(0,0,0,0.35)",
+      }}
+    >
+      {/* Decorative top corner pattern */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        backgroundImage: `radial-gradient(circle at 8% 8%, rgba(255,255,255,0.18) 0%, transparent 30%),
+                          radial-gradient(circle at 92% 8%, rgba(255,255,255,0.18) 0%, transparent 30%)`,
+      }} />
+
+      {/* Top bar: serial + brand */}
+      <div
+        className="flex items-center justify-between px-3 py-1.5"
+        style={{ background: "rgba(100,60,0,0.18)", borderBottom: "1px solid rgba(180,120,0,0.3)" }}
+      >
+        <span className="font-black tracking-widest text-[#5C3500]" style={{ fontSize: compact ? 7 : 8 }}>
+          MILLION LOTTO
+        </span>
+        <span className="font-mono text-[#5C3500] opacity-75" style={{ fontSize: compact ? 7 : 8 }}>
+          {card.serial}
+        </span>
+      </div>
+
+      {/* Ornate frame top */}
+      <div className="px-2 pt-1">
+        <div className="rounded-t border-t-2 border-l-2 border-r-2 border-[#B8860B]/60 px-1 pt-0.5">
+          {/* Dollar amount */}
+          <div
+            className="text-center font-black leading-none tracking-tight"
+            style={{
+              fontSize: compact ? 28 : 36,
+              color: "#1A0A00",
+              WebkitTextStroke: compact ? "1px #8B5E00" : "1.5px #8B5E00",
+              textShadow: "0 2px 0 #8B5E00, 0 4px 8px rgba(0,0,0,0.3), 0 1px 0 #FFE060",
+              fontFamily: "'Impact', 'Haettenschweiler', 'Arial Narrow', sans-serif",
+              letterSpacing: "-0.02em",
+            }}
+          >
+            $1,000,000
+          </div>
+          {/* GOLD RUSH */}
+          <div
+            className="text-center font-black leading-none"
+            style={{
+              fontSize: compact ? 30 : 40,
+              color: "#1A0A00",
+              WebkitTextStroke: compact ? "1.5px #8B5E00" : "2px #8B5E00",
+              textShadow: "0 3px 0 #8B5E00, 0 5px 10px rgba(0,0,0,0.4), 0 -1px 0 rgba(255,235,100,0.5)",
+              fontFamily: "'Impact', 'Haettenschweiler', 'Arial Narrow', sans-serif",
+              letterSpacing: "0.04em",
+            }}
+          >
+            GOLD RUSH
+          </div>
+          {/* Subtitle */}
+          <div
+            className="text-center font-black uppercase tracking-wider"
+            style={{
+              fontSize: compact ? 8 : 10,
+              color: "#3D1F00",
+              letterSpacing: "0.15em",
+              marginTop: 2,
+              textShadow: "0 1px 0 rgba(255,210,0,0.6)",
+            }}
+          >
+            WIN UP TO {fmt(maxPrize)}
+          </div>
+        </div>
+
+        {/* Ornate frame bottom line */}
+        <div className="border-b-2 border-l-2 border-r-2 border-[#B8860B]/60 px-1 pb-0.5 mb-1.5 rounded-b" />
+      </div>
+
+      {/* Instruction text */}
+      <div
+        className="text-center px-3 leading-snug"
+        style={{ fontSize: compact ? 6.5 : 7.5, color: "#3D1F00" }}
+      >
+        Match any YOUR NUMBER to a WINNING NUMBER — win that prize!
+      </div>
+
+      {/* Winning Numbers */}
+      <div className="px-2 mt-1.5">
+        <div
+          className="text-center font-bold uppercase tracking-widest mb-1"
+          style={{
+            fontSize: compact ? 7 : 8,
+            color: "#3D1F00",
+            fontFamily: "'Georgia', serif",
+            fontStyle: "italic",
+          }}
+        >
+          Winning Numbers
+        </div>
+        <div className="grid grid-cols-5 gap-1">
+          {card.winningNumbers.map((n, i) => (
+            <div
+              key={i}
+              className="flex flex-col items-center justify-center rounded py-1"
+              style={{
+                background: "linear-gradient(175deg, #C8860A 0%, #8B5A00 50%, #C8860A 100%)",
+                border: "1px solid #FFD700",
+                boxShadow: "inset 0 1px 0 rgba(255,220,80,0.4), 0 2px 4px rgba(0,0,0,0.3)",
+              }}
+            >
+              <span
+                className="font-black text-center"
+                style={{
+                  fontSize: compact ? 11 : 14,
+                  color: "#FFE880",
+                  textShadow: "0 1px 0 rgba(0,0,0,0.5)",
+                  lineHeight: 1,
+                }}
+              >
+                {n}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Your Numbers */}
+      <div className="px-2 mt-2">
+        <div
+          className="text-center font-bold uppercase tracking-widest mb-1"
+          style={{
+            fontSize: compact ? 7 : 8,
+            color: "#3D1F00",
+            fontFamily: "'Georgia', serif",
+            fontStyle: "italic",
+          }}
+        >
+          Your Numbers
+        </div>
+        <div
+          className="rounded-lg p-1"
+          style={{
+            background: "rgba(180,110,0,0.15)",
+            border: "1px solid rgba(180,120,0,0.3)",
+          }}
+        >
+          <div className="grid grid-cols-5 gap-0.5">
+            {card.grid.map((cell, i) => (
+              <div
+                key={i}
+                className="flex flex-col items-center justify-center rounded py-0.5"
+                style={{
+                  background: "linear-gradient(175deg, rgba(255,230,80,0.55) 0%, rgba(240,180,20,0.45) 100%)",
+                  border: "1px solid rgba(180,120,0,0.35)",
+                }}
+              >
+                {/* Dollar sign icon */}
+                <span
+                  className="font-black leading-none"
+                  style={{ fontSize: compact ? 9 : 11, color: "#7A4500", opacity: 0.7 }}
+                >
+                  $
+                </span>
+                <span
+                  className="font-black leading-none"
+                  style={{ fontSize: compact ? 9 : 11, color: "#1A0A00" }}
+                >
+                  {cell.num}
+                </span>
+                <span
+                  className="font-bold uppercase leading-none"
+                  style={{ fontSize: compact ? 5.5 : 6.5, color: "#5C3500", letterSpacing: "0.05em" }}
+                >
+                  {cell.prize >= 1000 ? `$${cell.prize / 1000}K` : `$${cell.prize}`}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Verify Code */}
+      <div className="px-2 mt-2">
+        <div
+          className="rounded-md px-2 py-1.5"
+          style={{
+            background: "rgba(255,255,255,0.55)",
+            border: "1px dashed rgba(120,70,0,0.4)",
+          }}
+        >
+          <div
+            className="text-center font-bold uppercase tracking-widest mb-0.5"
+            style={{ fontSize: compact ? 6.5 : 7.5, color: "#5C3500", opacity: 0.7 }}
+          >
+            Verify Code
+          </div>
+          <div
+            className="text-center font-mono font-black tracking-[0.3em]"
+            style={{ fontSize: compact ? 13 : 16, color: "#1A0A00" }}
+          >
+            {card.verifyCode}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer: info + QR */}
+      <div className="flex items-end justify-between gap-2 px-2 pb-2 pt-1.5">
+        <div style={{ fontSize: compact ? 6.5 : 7.5, color: "#3D1F00", lineHeight: 1.4 }}>
+          <div className="font-black">Card #{card.batchNo}</div>
+          <div style={{ opacity: 0.8 }}>Scan QR to verify &amp; claim.</div>
+          <div style={{ opacity: 0.55 }}>Void if altered. See terms.</div>
+          {/* Green check-prize button style */}
+          <div
+            className="mt-1 inline-block rounded font-black uppercase text-white px-1.5 py-0.5"
+            style={{
+              fontSize: compact ? 6 : 7,
+              background: "linear-gradient(to bottom, #3CB84A, #1A8A2A)",
+              border: "1px solid #0F6B1F",
+              letterSpacing: "0.05em",
+            }}
+          >
+            ✓ CHECK PRIZE
+          </div>
+        </div>
+        <div className="shrink-0 rounded bg-white p-0.5" style={{ border: "1px solid #B8860B" }}>
+          {qrUrl
+            ? <img src={qrUrl} alt={`QR ${card.serial}`} className={compact ? "h-12 w-12" : "h-16 w-16"} />
+            : <div className={compact ? "h-12 w-12" : "h-16 w-16"} />}
+        </div>
+      </div>
+
+      {/* Bottom serial bar */}
+      <div
+        className="text-center font-mono pb-1"
+        style={{
+          fontSize: compact ? 6 : 7,
+          color: "#3D1F00",
+          opacity: 0.6,
+          borderTop: "1px solid rgba(180,120,0,0.25)",
+          paddingTop: 2,
+        }}
+      >
+        ■ {card.serial.replace("SN-", "")}
+      </div>
+    </div>
+  );
+}
+
+// ── Standard card (non-gold templates) ───────────────────────────────────────
+function StandardCard({ card, compact, qrUrl }: { card: LotteryCard; compact: boolean; qrUrl: string }) {
   const t = getPrizeTier(card.prize);
-
-  useEffect(() => {
-    let cancelled = false;
-    QRCode.toDataURL(card.qrPayload, {
-      width: compact ? 100 : 160,
-      margin: 1,
-      errorCorrectionLevel: "M",
-      color: { dark: "#1a0f0a", light: "#ffffff" },
-    }).then((url) => {
-      if (!cancelled) setQrUrl(url);
-    });
-    return () => { cancelled = true; };
-  }, [card.qrPayload, compact]);
 
   return (
     <div
@@ -229,10 +475,33 @@ export function ScratchCard({ card, compact = false }: { card: LotteryCard; comp
         <div className="shrink-0 rounded bg-white p-0.5">
           {qrUrl
             ? <img src={qrUrl} alt={`QR ${card.serial}`} className={compact ? "h-12 w-12" : "h-20 w-20"} />
-            : <div className={compact ? "h-12 w-12" : "h-20 w-20"} />
-          }
+            : <div className={compact ? "h-12 w-12" : "h-20 w-20"} />}
         </div>
       </div>
     </div>
   );
+}
+
+// ── Main export ───────────────────────────────────────────────────────────────
+export function ScratchCard({ card, compact = false }: { card: LotteryCard; compact?: boolean }) {
+  const [qrUrl, setQrUrl] = useState<string>("");
+
+  useEffect(() => {
+    let cancelled = false;
+    QRCode.toDataURL(card.qrPayload, {
+      width: compact ? 100 : 160,
+      margin: 1,
+      errorCorrectionLevel: "M",
+      color: { dark: "#1a0f0a", light: "#ffffff" },
+    }).then((url) => {
+      if (!cancelled) setQrUrl(url);
+    });
+    return () => { cancelled = true; };
+  }, [card.qrPayload, compact]);
+
+  if (card.template === "gold") {
+    return <GoldRushCard card={card} compact={compact} qrUrl={qrUrl} />;
+  }
+
+  return <StandardCard card={card} compact={compact} qrUrl={qrUrl} />;
 }
