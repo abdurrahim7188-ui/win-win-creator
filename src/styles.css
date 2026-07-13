@@ -1,0 +1,209 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-rose: var(--rose);
+  --color-neon: var(--neon);
+  --font-display: "Bungee", "Bebas Neue", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.98 0.01 80);
+  --foreground: oklch(0.2 0.04 40);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.04 40);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.04 40);
+  --primary: oklch(0.55 0.19 35);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.03 80);
+  --secondary-foreground: oklch(0.25 0.04 40);
+  --muted: oklch(0.95 0.02 80);
+  --muted-foreground: oklch(0.5 0.03 60);
+  --accent: oklch(0.92 0.08 85);
+  --accent-foreground: oklch(0.25 0.04 40);
+  --destructive: oklch(0.6 0.24 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.9 0.02 80);
+  --input: oklch(0.92 0.02 80);
+  --ring: oklch(0.6 0.15 60);
+
+  --gold: oklch(0.82 0.16 85);
+  --gold-deep: oklch(0.55 0.18 55);
+  --rose: oklch(0.75 0.14 15);
+  --neon: oklch(0.72 0.2 220);
+
+  --gradient-gold: linear-gradient(135deg, oklch(0.9 0.14 90), oklch(0.65 0.18 55));
+  --gradient-rose: linear-gradient(180deg, oklch(0.88 0.08 20), oklch(0.75 0.14 15));
+  --gradient-hero: linear-gradient(135deg, oklch(0.55 0.19 35), oklch(0.65 0.18 55));
+  --shadow-card: 0 20px 40px -20px oklch(0.4 0.15 50 / 0.35);
+  --shadow-soft: 0 8px 24px -12px oklch(0.3 0.1 50 / 0.2);
+
+  --sidebar: oklch(0.22 0.05 40);
+  --sidebar-foreground: oklch(0.95 0.03 80);
+  --sidebar-primary: oklch(0.75 0.17 70);
+  --sidebar-primary-foreground: oklch(0.2 0.04 40);
+  --sidebar-accent: oklch(0.3 0.05 40);
+  --sidebar-accent-foreground: oklch(0.95 0.03 80);
+  --sidebar-border: oklch(0.3 0.05 40);
+  --sidebar-ring: oklch(0.6 0.15 60);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+}
+
+@utility text-gold-stroke {
+  color: oklch(0.95 0.14 90);
+  -webkit-text-stroke: 2px oklch(0.35 0.12 40);
+  text-shadow:
+    0 2px 0 oklch(0.4 0.15 45),
+    0 4px 8px oklch(0.3 0.1 30 / 0.4);
+}
+
+@utility bg-gradient-gold {
+  background: var(--gradient-gold);
+}
+@utility bg-gradient-rose {
+  background: var(--gradient-rose);
+}
+@utility bg-gradient-hero {
+  background: var(--gradient-hero);
+}
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+/* ── On-screen A4 preview ────────────────────────────────────── */
+@utility a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  color: black;
+  padding: 8mm;
+  box-shadow: 0 20px 60px -20px oklch(0.3 0.05 40 / 0.35);
+  border: 1px solid oklch(0.9 0.02 80);
+}
+
+/* columns are set via inline style: gridTemplateColumns: `repeat(${cols}, 1fr)` */
+@utility a4-grid {
+  display: grid;
+  gap: 5mm;
+  align-content: start;
+}
+
+/* Cutting guide: dashed border + scissor corner marks */
+@utility a4-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3mm;
+  break-inside: avoid;
+  border: 1.5px dashed oklch(0.6 0 0 / 0.55);
+  border-radius: 4px;
+}
+
+/* Scissor mark — handled via a <span class="cut-mark"> inside each cell */
+
+/* ── Print styles ────────────────────────────────────────────── */
+@media print {
+  @page {
+    size: A4;
+    margin: 8mm;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-area {
+    display: block !important;
+  }
+
+  /* columns set via inline style on the element */
+  .print-grid {
+    display: grid !important;
+    gap: 5mm;
+    align-content: start;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    position: relative;
+    border: 1.5px dashed oklch(0.6 0 0 / 0.55);
+    border-radius: 4px;
+    padding: 3mm;
+  }
+
+  /* Scissor cut mark — rendered via .cut-mark span in JSX */
+  .cut-mark {
+    position: absolute;
+    top: -9px;
+    left: -9px;
+    font-size: 13px;
+    line-height: 1;
+    color: oklch(0.55 0 0 / 0.5);
+    background: white;
+    padding: 0 2px;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
